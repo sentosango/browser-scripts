@@ -21,12 +21,13 @@ While this repository is private, access to the script links requires GitHub aut
 
 ### FamilySearch Extractor
 
-Helps prepare digitized historical records, such as parish registers and other archival documents, for offline research. Instead of collecting image links one frame at a time in the FamilySearch film viewer, you can get a list for an entire film or the specific pages you need.
+[FamilySearch](https://www.familysearch.org/) is a genealogy platform that provides access to digitized historical records, including parish registers, census records, and other archival documents. Its film viewer allows researchers to browse scanned pages. When studying an entire book or a particular range of pages, collecting individual image links manually can be time-consuming.
 
-- Open the compact floating panel using the icon in the top-right corner of the viewer. You can move or collapse it whenever it gets in the way.
-- Select the first and last frame, inclusive; the default range covers the entire film.
-- Customize filenames using a template, such as `{film}-{frame}.jpg`, with optional prefixes, suffixes, and zero-padded frame numbers (`{frame:4}`).
-- Copy the selected image URLs to the clipboard, or open a separate HTML page containing links and their suggested filenames. The list can be used with a batch-download manager such as DownThemAll.
+FamilySearch Extractor adds a compact panel to the film viewer to simplify this workflow. It is especially useful for genealogists who need to organize historical records for offline analysis.
+
+- Extract links for an entire film or a selected range of frames, without collecting them one at a time.
+- Customize filenames using film and frame numbers to keep the images organized and easy to identify.
+- Copy the links or open a list with suggested filenames, ready to use with a batch-download manager such as [DownThemAll](https://www.downthemall.org/).
 
 The script prepares links to images available in the viewer; it does not download the files itself.
 
