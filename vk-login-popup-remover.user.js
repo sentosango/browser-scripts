@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         VK Login Popup Remover
 // @namespace    https://github.com/sentosango/browser-scripts
-// @version      1.0
+// @version      1.1
 // @description  Removes intrusive sign-in invitations from publicly accessible VK pages.
 // @author       sentosango
 // @license      MIT
@@ -19,7 +19,7 @@
     'use strict';
 
     const login = new Set(['sign in', 'log in', 'войти', 'вход']);
-    const signup = new Set(['sign up', 'register', 'регистрация', 'зарегистрироваться']);
+    const signup = new Set(['sign up', 'register', 'регистрация', 'зарегистрироваться', 'создать аккаунт']);
     const labelOf = element => (element.textContent || element.getAttribute('aria-label') || '')
         .trim().replace(/\s+/g, ' ').toLowerCase();
     const isAuthPage = () => /^\/(?:login(?:\.php)?|join|register|auth|restore)(?:\/|$)/i.test(location.pathname);
@@ -58,7 +58,7 @@
     const dismissed = new Set();
     function dismissInvitationDialogs() {
         const closeLabels = new Set(['close', 'закрыть']);
-        const inviteHeading = /^(?:sign up to view|sign in to view|log in to view|зарегистрируйтесь,? чтобы|войдите,? чтобы)(?:\s|$)/i;
+        const inviteHeading = /^(?:sign up to view|sign in to view|log in to view|зарегистрируйтесь(?: вконтакте)?,? чтобы|войдите(?: вконтакте)?,? чтобы)(?:\s|$)/i;
         for (const dialog of dismissed) {
             if (!dialog.isConnected || !dialog.getClientRects().length) dismissed.delete(dialog);
         }
