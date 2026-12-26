@@ -8,6 +8,8 @@
 // @run-at       document-start
 // @author       sentosango
 // @license      MIT
+// @updateURL    https://raw.githubusercontent.com/sentosango/browser-scripts/main/habr-code-explainer-remover.user.js
+// @downloadURL  https://raw.githubusercontent.com/sentosango/browser-scripts/main/habr-code-explainer-remover.user.js
 // ==/UserScript==
 
 (function() {

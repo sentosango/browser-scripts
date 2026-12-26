@@ -8,6 +8,8 @@
 // @match        https://www.familysearch.org/search/film/*
 // @grant        none
 // @run-at       document-start
+// @updateURL    https://raw.githubusercontent.com/sentosango/browser-scripts/main/familysearch-extractor.user.js
+// @downloadURL  https://raw.githubusercontent.com/sentosango/browser-scripts/main/familysearch-extractor.user.js
 // ==/UserScript==
 
 (function() {

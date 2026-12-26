@@ -11,6 +11,8 @@
 // @match        https://m.vk.ru/*
 // @grant        none
 // @run-at       document-idle
+// @updateURL    https://raw.githubusercontent.com/sentosango/browser-scripts/main/vk-login-popup-remover.user.js
+// @downloadURL  https://raw.githubusercontent.com/sentosango/browser-scripts/main/vk-login-popup-remover.user.js
 // ==/UserScript==
 
 (() => {
