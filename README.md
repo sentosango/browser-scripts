@@ -17,7 +17,9 @@ Userscripts are small JavaScript programs that add features or change the behavi
 
 While this repository is private, access to the script links requires GitHub authorization, and automatic updates may not work.
 
-## FamilySearch Extractor
+## Script catalog
+
+### FamilySearch Extractor
 
 Extracts image links from the FamilySearch film viewer. Select a range of frames, customize filenames, and copy the links or open a list for batch downloading.
 
