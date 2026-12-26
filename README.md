@@ -21,6 +21,13 @@ While this repository is private, access to the script links requires GitHub aut
 
 ### FamilySearch Extractor
 
-Extracts image links from the FamilySearch film viewer. Select a range of frames, customize filenames, and copy the links or open a list for batch downloading.
+Helps prepare digitized historical records, such as parish registers and other archival documents, for offline research. Instead of collecting image links one frame at a time in the FamilySearch film viewer, you can get a list for an entire film or the specific pages you need.
+
+- Open the compact floating panel using the icon in the top-right corner of the viewer. You can move or collapse it whenever it gets in the way.
+- Select the first and last frame, inclusive; the default range covers the entire film.
+- Customize filenames using a template, such as `{film}-{frame}.jpg`, with optional prefixes, suffixes, and zero-padded frame numbers (`{frame:4}`).
+- Copy the selected image URLs to the clipboard, or open a separate HTML page containing links and their suggested filenames. The list can be used with a batch-download manager such as DownThemAll.
+
+The script prepares links to images available in the viewer; it does not download the files itself.
 
 [Open userscript](https://github.com/sentosango/browser-scripts/raw/refs/heads/main/familysearch-extractor.user.js)
