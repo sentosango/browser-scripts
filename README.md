@@ -1,9 +1,7 @@
 # Browser Scripts
 
-A collection of browser userscripts.
+## FamilySearch Extractor
 
-## Scripts
+Extracts image links from the FamilySearch film viewer. Select a range of frames, customize filenames, and copy the links or open a list for batch downloading.
 
-- [FamilySearch Extractor](familysearch-extractor.user.js) — select frame ranges, customize filenames, copy image links, or open a list of links.
-
-Each script has an independent version in its userscript metadata and a stable filename.
+[Open userscript](https://github.com/sentosango/browser-scripts/raw/refs/heads/main/familysearch-extractor.user.js)
