@@ -21,14 +21,8 @@ While this repository is private, access to the script links requires GitHub aut
 
 ### FamilySearch Extractor
 
-[FamilySearch](https://www.familysearch.org/) is a genealogy platform that provides access to digitized historical records, including parish registers, census records, and other archival documents. Its film viewer allows researchers to browse scanned pages. When studying an entire book or a particular range of pages, collecting individual image links manually can be time-consuming.
+[FamilySearch](https://www.familysearch.org/) is a genealogy platform offering digitized historical records, including parish registers and census records.
 
-FamilySearch Extractor adds a compact panel to the film viewer to simplify this workflow. It is especially useful for genealogists who need to organize historical records for offline analysis.
-
-- Extract links for an entire film or a selected range of frames, without collecting them one at a time.
-- Customize filenames using film and frame numbers to keep the images organized and easy to identify.
-- Copy the links or open a list with suggested filenames, ready to use with a batch-download manager such as [DownThemAll](https://www.downthemall.org/).
-
-The script prepares links to images available in the viewer; it does not download the files itself.
+FamilySearch Extractor simplifies collecting image links from the film viewer for offline research. Select an entire film or a range of frames, customize filenames, and copy or open the resulting list for batch downloading with tools like [DownThemAll](https://www.downthemall.org/). This saves time compared with collecting links individually.
 
 [Open userscript](https://github.com/sentosango/browser-scripts/raw/refs/heads/main/familysearch-extractor.user.js)
