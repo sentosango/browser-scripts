@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         FamilySearch Extractor
 // @namespace    https://github.com/sentosango/browser-scripts
-// @version      1.0
+// @version      1.1
 // @description  Select a frame range and filename mask, copy DZ links or open an HTML list
 // @author       sentosango
 // @match        https://www.familysearch.org/*/search/film/*
@@ -368,7 +368,7 @@
         maskLabel.style.cssText = 'display:flex;flex-direction:column;gap:6px;font-weight:600;color:#e3e5e8;';
         const mask = document.createElement('input');
         mask.type = 'text';
-        mask.value = '{film}-{frame}.jpg';
+        mask.value = '{film}-{frame:4}.jpg';
         mask.title = '{film} — номер плёнки; {frame} — номер кадра; {frame:4} — минимум четыре цифры';
         mask.className = 'fse-input';
         mask.style.fontFamily = 'ui-monospace,SFMono-Regular,Consolas,monospace';
