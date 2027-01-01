@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Suno Instant Grabber
 // @namespace    https://github.com/sentosango/browser-scripts
-// @version      1.0.0
+// @version      1.1
 // @description  Save your Suno tracks in MP3 or M4A format.
 // @author       sentosango (fork of rwhrsbh)
 // @license      MIT
@@ -1066,7 +1066,10 @@
   #smd-head { display: flex; flex-direction: column; gap: 9px;
     padding: 10px 12px; border-bottom: 1px solid #2c2c34; background: #17171d; }
   .smd-headtop { display: flex; align-items: center; justify-content: space-between; }
-  #smd-head b { font-size: 13px; font-weight: 600; }
+  #smd-head b { flex: 1; min-width: 0; font-size: 13px; font-weight: 600; }
+  #smd-btn, #smd-head b { cursor: grab; user-select: none; touch-action: none; }
+  #smd-root.smd-dragging #smd-btn, #smd-root.smd-dragging #smd-head b { cursor: grabbing; }
+  #smd-panel { max-width: calc(100vw - 16px); }
   #smd-head .smd-actions { display: flex; gap: 6px; }
   .smd-mini { background: #24242c; border: 1px solid #34343c; color: #d6d6e0;
     border-radius: 6px; padding: 4px 9px; font-size: 12px; cursor: pointer; }
@@ -1115,6 +1118,93 @@
     (document.head || document.documentElement).appendChild(s);
   }
 
+  // Keep the floating UI movable without tying it to any track operations.
+  function makeOverlayDraggable(root, toggle, heading) {
+    const positionKey = 'smd-panel-position-v1';
+    let drag = null;
+    let skipClick = false;
+
+    function clampPosition(right, top) {
+      const rect = root.getBoundingClientRect();
+      const maxRight = Math.max(0, window.innerWidth - rect.width - 8);
+      const maxTop = Math.max(0, window.innerHeight - rect.height - 8);
+      root.style.right = Math.max(0, Math.min(right, maxRight)) + 'px';
+      root.style.top = Math.max(0, Math.min(top, maxTop)) + 'px';
+    }
+
+    function keepInView() {
+      const rect = root.getBoundingClientRect();
+      clampPosition(window.innerWidth - rect.right, rect.top);
+    }
+
+    function savePosition() {
+      try {
+        const rect = root.getBoundingClientRect();
+        localStorage.setItem(positionKey, JSON.stringify({
+          right: window.innerWidth - rect.right, top: rect.top,
+        }));
+      } catch { /* storage unavailable */ }
+    }
+
+    function startDrag(event, handle) {
+      if (event.button !== 0 || !event.isPrimary || drag) return;
+      skipClick = false;
+      const rect = root.getBoundingClientRect();
+      drag = {
+        id: event.pointerId, x: event.clientX, y: event.clientY,
+        right: window.innerWidth - rect.right, top: rect.top,
+        handle, moved: false,
+      };
+      handle.setPointerCapture(event.pointerId);
+      event.stopPropagation();
+    }
+
+    function moveDrag(event) {
+      if (!drag || drag.id !== event.pointerId) return;
+      const dx = event.clientX - drag.x, dy = event.clientY - drag.y;
+      if (!drag.moved && Math.hypot(dx, dy) < 4) return;
+      drag.moved = true;
+      root.classList.add('smd-dragging');
+      clampPosition(drag.right - dx, drag.top + dy);
+      event.preventDefault();
+      event.stopPropagation();
+    }
+
+    function endDrag(event) {
+      if (!drag || drag.id !== event.pointerId) return;
+      skipClick = event.type === 'pointerup' && drag.moved && drag.handle === toggle;
+      if (drag.moved) savePosition();
+      drag = null;
+      root.classList.remove('smd-dragging');
+      event.stopPropagation();
+    }
+
+    for (const handle of [toggle, heading]) {
+      handle.addEventListener('pointerdown', event => startDrag(event, handle));
+      handle.addEventListener('pointermove', moveDrag);
+      for (const name of ['pointerup', 'pointercancel', 'lostpointercapture']) {
+        handle.addEventListener(name, endDrag);
+      }
+    }
+
+    try {
+      const saved = JSON.parse(localStorage.getItem(positionKey) || 'null');
+      if (saved && Number.isFinite(saved.right) && Number.isFinite(saved.top)) {
+        clampPosition(saved.right, saved.top);
+      }
+    } catch { /* storage unavailable or invalid */ }
+    window.addEventListener('resize', keepInView);
+
+    return {
+      keepInView,
+      consumeDragClick() {
+        const value = skipClick;
+        skipClick = false;
+        return value;
+      },
+    };
+  }
+
   function buildUI() {
     if (panelEl) return;
     injectStyle();
@@ -1154,9 +1244,13 @@
     listEl = root.querySelector('#smd-list');
     badgeEl = root.querySelector('#smd-badge');
 
-    root.querySelector('#smd-btn').addEventListener('click', () => {
+    const toggleEl = root.querySelector('#smd-btn');
+    const position = makeOverlayDraggable(root, toggleEl, root.querySelector('#smd-head b'));
+    toggleEl.addEventListener('click', () => {
+      if (position.consumeDragClick()) return;
       panelOpen = !panelOpen;
       panelEl.classList.toggle('smd-open', panelOpen);
+      position.keepInView();
     });
     const fmtWrap = root.querySelector('#smd-fmt');
     const hintEl = root.querySelector('#smd-hint');
