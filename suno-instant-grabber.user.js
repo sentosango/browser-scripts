@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Suno Instant Grabber
 // @namespace    https://github.com/sentosango/browser-scripts
-// @version      1.1
+// @version      1.2
 // @description  Save your Suno tracks in MP3 or M4A format.
 // @author       sentosango (fork of rwhrsbh)
 // @license      MIT
@@ -1095,7 +1095,7 @@
   .smd-item.smd-current { border-color: #4a4a52; background: #1b1b22; }
   .smd-item.smd-current .smd-title::before { content: "▶ "; color: #b8b8c8; }
   .smd-row { display: flex; align-items: center; gap: 8px; }
-  .smd-cover { width: 42px; height: 42px; flex: 0 0 auto; border-radius: 6px;
+  .smd-cover { cursor: pointer; width: 42px; height: 42px; flex: 0 0 auto; border-radius: 6px;
     object-fit: cover; background: #24242c; display: none; }
   .smd-title { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis;
     white-space: nowrap; font-size: 12.5px; }
@@ -1314,6 +1314,33 @@
     }
   }
 
+  function saveCoverImage(track, coverEl) {
+    if (!track.image || !gmGet) return;
+    let url;
+    try { url = new URL(track.image, location.href); } catch { return; }
+    if (url.protocol !== 'https:' || url.username || url.password) return;
+    const formats = {
+      'image/jpeg': 'jpg', 'image/png': 'png', 'image/webp': 'webp',
+      'image/gif': 'gif', 'image/avif': 'avif',
+    };
+    const base = String(track.title || 'cover').replace(/[\\/:*?"<>|\u0000-\u001f]/g, '_').trim().slice(0, 150) || 'cover';
+    const fail = () => { coverEl.title = 'Could not save cover image'; };
+    gmGet({
+      method: 'GET', url: url.href, responseType: 'blob', anonymous: true,
+      onload(response) {
+        const blob = response.response;
+        const ext = blob instanceof Blob && formats[blob.type.split(';')[0].toLowerCase()];
+        if (response.status < 200 || response.status >= 300 || !ext || !blob.size) {
+          fail();
+          return;
+        }
+        saveBlob(blob, base + '.' + ext);
+        coverEl.title = 'Download cover';
+      },
+      onerror: fail, ontimeout: fail,
+    });
+  }
+
   function renderTrack(t) {
     if (!listEl) return;
     const empty = listEl.querySelector('#smd-empty');
@@ -1324,13 +1351,24 @@
       t.el.className = 'smd-item';
       t.el.innerHTML = `
         <div class="smd-row">
-          <img class="smd-cover" alt="">
+          <img class="smd-cover" alt="Cover" title="Download cover" role="button" tabindex="0">
           <div class="smd-title"></div>
           <button class="smd-dl">Download</button>
         </div>
         <div class="smd-sub"></div>
         <div class="smd-bar"><i></i></div>
       `;
+      const cover = t.el.querySelector('.smd-cover');
+      cover.addEventListener('click', event => {
+        event.stopPropagation();
+        saveCoverImage(t, cover);
+      });
+      cover.addEventListener('keydown', event => {
+        if (event.key === 'Enter' || event.key === ' ') {
+          event.preventDefault();
+          saveCoverImage(t, cover);
+        }
+      });
       t.el.querySelector('.smd-dl').addEventListener('click', () => download(t));
       listEl.appendChild(t.el);
     }
