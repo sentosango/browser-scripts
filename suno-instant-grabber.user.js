@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Suno Instant Grabber
 // @namespace    https://github.com/sentosango/browser-scripts
-// @version      1.2
+// @version      1.2.1
 // @description  Save your Suno tracks in MP3 or M4A format.
 // @author       sentosango (fork of rwhrsbh)
 // @license      MIT
@@ -272,6 +272,8 @@
     if (SILENT_RE.test(url) || !AUDIO_RE.test(url)) return null;
     if (tracks.has(url)) return tracks.get(url);
     const existingId = clipId(url);
+    // Do not present incomplete placeholder records from a restored player.
+    if (!existingId) return null;
     if (existingId) {
       for (const known of tracks.values()) {
         if (known.id === existingId) {
