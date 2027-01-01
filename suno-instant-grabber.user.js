@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Suno Instant Grabber
 // @namespace    https://github.com/sentosango/browser-scripts
-// @version      1.2.1
+// @version      1.2.2
 // @description  Save your Suno tracks in MP3 or M4A format.
 // @author       sentosango (fork of rwhrsbh)
 // @license      MIT
@@ -1092,6 +1092,7 @@
   #smd-hint.smd-show { display: block; }
   #smd-list { overflow-y: auto; padding: 6px; }
   #smd-empty { padding: 18px 12px; color: #8b8b98; text-align: center; font-size: 12px; }
+  #smd-playback-status { padding: 7px 12px; color: #b8b8c8; font-size: 12px; }
   .smd-item { padding: 8px 9px; border-radius: 8px; background: #1a1a20;
     margin-bottom: 6px; border: 1px solid #26262e; }
   .smd-item.smd-current { border-color: #4a4a52; background: #1b1b22; }
@@ -1207,6 +1208,27 @@
     };
   }
 
+  // Playback state is informational; it never creates an available track.
+  function bindPlaybackIndicator(status, eventTarget, getTitle) {
+    let active = null;
+    eventTarget.addEventListener('playing', event => {
+      const media = event.target;
+      if (!media || media.localName !== 'audio' || media.paused || media.ended) return;
+      active = media;
+      const title = getTitle();
+      status.textContent = title ? 'Playing: ' + title : 'Playback started';
+      status.hidden = false;
+    }, true);
+    for (const type of ['pause', 'ended', 'emptied']) {
+      eventTarget.addEventListener(type, event => {
+        if (event.target !== active) return;
+        active = null;
+        status.hidden = true;
+        status.textContent = '';
+      }, true);
+    }
+  }
+
   function buildUI() {
     if (panelEl) return;
     injectStyle();
@@ -1233,6 +1255,7 @@
           </div>
           <div id="smd-hint">MP3 is converted in your browser after the track downloads - usually a few seconds.</div>
         </div>
+        <div id="smd-playback-status" role="status" hidden></div>
         <div id="smd-list"><div id="smd-empty">Play a track - it will show up here.</div></div>
       </div>
         </div>
@@ -1245,6 +1268,10 @@
     panelEl = root.querySelector('#smd-panel');
     listEl = root.querySelector('#smd-list');
     badgeEl = root.querySelector('#smd-badge');
+    bindPlaybackIndicator(root.querySelector('#smd-playback-status'), document, () => {
+      const meta = readMediaMeta();
+      return meta ? meta.title : '';
+    });
 
     const toggleEl = root.querySelector('#smd-btn');
     const position = makeOverlayDraggable(root, toggleEl, root.querySelector('#smd-head b'));
